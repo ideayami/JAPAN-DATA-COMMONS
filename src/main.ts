@@ -2,6 +2,12 @@ import './style.css';
 import catalogPart1 from './catalog-data-1.json';
 import catalogPart2 from './catalog-data-2.json';
 import catalogPart3 from './catalog-data-3.json';
+import catalogPart4 from './catalog-data-4.json';
+import catalogPart5 from './catalog-data-5.json';
+import catalogPart6 from './catalog-data-6.json';
+import catalogPart7 from './catalog-data-7.json';
+import catalogPart8 from './catalog-data-8.json';
+import catalogPart9 from './catalog-data-9.json';
 
 interface OfficialDataset {
   title: string; name: string; org: string; groups: string[]; tags: string[];
@@ -12,12 +18,18 @@ const OFFICIAL = {
   source: 'data.go.jp（e-Govデータポータル）データカタログAPI',
   sourceUrl: 'https://www.data.go.jp/',
   fetchedAt: '2026-12-20',
-  catalogTotal: 18964,
-  method: '分野（グループ）17分類ごとに、メタデータ更新日の新しい順の先頭15件と61件目からの15件を取得し、重複を除いたもの',
+  catalogTotal: 18965,
+  method: '分野（グループ）17分類ごとに、メタデータ更新日の新しい順の先頭15件・61件目からの15件・121件目からの30件・301件目からの20件を取得し、重複を除いたもの（2026-12-20に710件追加取得）',
   datasets: [
     ...(catalogPart1 as unknown as { datasets: OfficialDataset[] }).datasets,
     ...(catalogPart2 as unknown as { datasets: OfficialDataset[] }).datasets,
     ...(catalogPart3 as unknown as { datasets: OfficialDataset[] }).datasets,
+    ...(catalogPart4 as unknown as { datasets: OfficialDataset[] }).datasets,
+    ...(catalogPart5 as unknown as { datasets: OfficialDataset[] }).datasets,
+    ...(catalogPart6 as unknown as { datasets: OfficialDataset[] }).datasets,
+    ...(catalogPart7 as unknown as { datasets: OfficialDataset[] }).datasets,
+    ...(catalogPart8 as unknown as { datasets: OfficialDataset[] }).datasets,
+    ...(catalogPart9 as unknown as { datasets: OfficialDataset[] }).datasets,
   ],
 };
 const CHECKED_DATE = '2026-12-20';
@@ -69,6 +81,8 @@ const PROJECTS: ProjectInfo[] = [
   { name: 'JAPAN TRADE INTELLIGENCE', field: '貿易', url: 'https://japan-trade-intelligence.pages.dev', data: '貿易・国際取引・海外市場情報', status: 200, checked: CHECKED_DATE },
   { name: 'JAPAN MARINE INTELLIGENCE', field: '水産・海洋', url: 'https://japan-marine-intelligence.pages.dev', data: '漁業・養殖・海洋資源情報', status: 200, checked: CHECKED_DATE },
   { name: 'JAPAN CYBER INTELLIGENCE', field: 'サイバーセキュリティ', url: 'https://japan-cyber-intelligence.pages.dev', data: '脅威・脆弱性・セキュリティ情報', status: 200, checked: CHECKED_DATE },
+  { name: 'JAPAN CONSUMER INTELLIGENCE', field: '消費者保護・製品安全', url: 'https://japan-consumer-intelligence.pages.dev', data: 'リコール・製品事故・行政処分・相談窓口情報', status: 200, checked: CHECKED_DATE },
+  { name: 'JAPAN SPACE INTELLIGENCE', field: '宇宙産業', url: 'https://japan-space-intelligence.pages.dev', data: '宇宙関連企業・衛星・ロケット・宇宙開発情報', status: 200, checked: CHECKED_DATE },
 ];
 
 const SOURCES = [
