@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const main = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
+const catalog = { datasets: [1, 2, 3].flatMap((i) => JSON.parse(readFileSync(new URL(`../src/catalog-data-${i}.json`, import.meta.url), 'utf8')).datasets) };
 test('未確認と利用条件の表示がある', () => {
   assert.match(main, /未確認/);
   assert.match(main, /利用条件/);
@@ -12,4 +13,18 @@ test('公的情報源リンクがある', () => {
 });
 test('公開サイトにGit情報がない', () => {
   assert.doesNotMatch(main, /github/i);
+});
+test('連携プロジェクト31件と確認結果がある', () => {
+  assert.equal((main.match(/\.pages\.dev/g) ?? []).length, 31);
+  assert.match(main, /到達確認（HTTP 200）/);
+  assert.match(main, /JAPAN CYBER INTELLIGENCE/);
+  assert.match(main, /japan-travel-map-eny\.pages\.dev/);
+});
+test('公式データカタログが数百件あり出典・取得日を持つ', () => {
+  assert.ok(catalog.datasets.length >= 300, `datasets=${catalog.datasets.length}`);
+  assert.match(main, /fetchedAt: '2026-12-20'/);
+  assert.match(main, /catalogTotal: 18964/);
+  for (const d of catalog.datasets) {
+    assert.ok(d.title && d.name, 'title/name required');
+  }
 });
