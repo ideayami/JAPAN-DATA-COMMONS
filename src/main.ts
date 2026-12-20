@@ -72,10 +72,26 @@ const PROJECTS: ProjectInfo[] = [
 ];
 
 const SOURCES = [
-  { name: 'data.go.jp（e-Govデータポータル）', url: 'https://www.data.go.jp/', note: '政府オープンデータのカタログ。公式カタログAPIからメタデータを取得済み（データカタログ参照）' },
-  { name: 'e-Stat', url: 'https://www.e-stat.go.jp/', note: '政府統計の総合窓口' },
-  { name: 'デジタル庁', url: 'https://www.digital.go.jp/', note: 'オープンデータ・デジタル政策' },
-  { name: '総務省統計局', url: 'https://www.stat.go.jp/', note: '統計・地域コードの公式情報' },
+  {
+    name: 'data.go.jp（e-Govデータポータル）', url: 'https://www.data.go.jp/',
+    note: '政府オープンデータのカタログサイトです。公式カタログAPIからメタデータを取得し、このサイトのデータカタログに掲載しています。',
+    confirmed: `カタログAPIから公式データセット${OFFICIAL.datasets.length}件のメタデータを取得済み（取得日 ${OFFICIAL.fetchedAt}、取得時点のカタログ総数${OFFICIAL.catalogTotal.toLocaleString('ja-JP')}件）。公共データ利用規約（PDL1.0）は令和6年7月5日に定められ、出典を記載すれば商用利用も可能です（デジタル庁「公共データ利用規約（第1.0版）」https://www.digital.go.jp/resources/open_data/public_data_license_v1.0 で確認）。各リソースのライセンス表示が優先します。`,
+  },
+  {
+    name: 'e-Stat（政府統計の総合窓口）', url: 'https://www.e-stat.go.jp/',
+    note: '各府省の政府統計を横断検索できる総合窓口です。統計表の検索・閲覧と、APIによる統計データ取得が提供されています。',
+    confirmed: 'API機能は利用登録をした利用者のみが使え、アプリケーションIDが発行されます（e-Stat API機能利用規約 第2条・第3条、https://www.e-stat.go.jp/api/node/16 で確認）。コンテンツの利用条件は政府標準利用規約（第2.0版）準拠でCC BY 4.0互換、出典記載が必要です。このサイトではアプリケーションIDを公開サイトに置かないため自動取得は行わず、公式ページへのリンクで案内します。',
+  },
+  {
+    name: 'デジタル庁（オープンデータ政策）', url: 'https://www.digital.go.jp/',
+    note: 'オープンデータ基本指針や公共データ利用規約など、公共データの公開・二次利用のルールを定める府省です。',
+    confirmed: 'オープンデータ基本指針は令和6年7月5日に改正され、オープンデータを「二次利用可能なルールが適用され、機械判読に適し、無償で利用できる形で公開されたデータ」と定義しています。各府省庁の公開データには原則として公共データ利用規約を適用するとされています（デジタル庁公表資料で確認）。',
+  },
+  {
+    name: '総務省（全国地方公共団体コード）', url: 'https://www.soumu.go.jp/denshijiti/code.html',
+    note: '都道府県コード及び市区町村コードの公式一覧を公表するページです。このサイトの共通地域コードの基準にしています。',
+    confirmed: '都道府県コード及び市区町村コードは、総務省（当時：自治省）が昭和43年に設定し、変更の都度更新されています。公式ページでは令和6年1月1日更新の一覧表（PDF・Excel）が公表されています（総務省公式ページで確認）。',
+  },
 ];
 
 interface Dataset { name: string; provider: string; format: string; license: string }
@@ -130,7 +146,9 @@ function sourceCards(): HTMLElement {
     const card = el('article', 'card');
     const link = el('a', 'button secondary', '公式ページを開く');
     link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-    card.append(el('h3', '', source.name), el('p', '', source.note), el('p', 'meta', source.name.startsWith('data.go.jp') ? `取得状況：カタログAPIから${OFFICIAL.datasets.length}件のメタデータを取得（取得日 ${OFFICIAL.fetchedAt}）。利用条件：公共データ利用規約（PDL1.0）および各リソースのライセンス表示に従い、出典を明記` : '取得状況：公式ページへのリンクのみ（自動取得は未実装。利用条件確認後に段階実装）'), link);
+    card.append(el('h3', '', source.name), el('p', '', source.note),
+      el('p', '', `確認した内容：${source.confirmed}`),
+      el('p', 'meta', `出典：${source.name}（${source.url}）／確認日：${CHECKED_DATE}／確認状態：公式情報で確認`), link);
     grid.append(card);
   }
   return grid;
@@ -212,7 +230,7 @@ function renderCatalog(): void {
       link.href = `https://data.e-gov.go.jp/data/dataset/${encodeURIComponent(d.name)}`;
       link.target = '_blank'; link.rel = 'noopener noreferrer';
       card.append(el('h3', '', d.title),
-        el('p', '', `提供元：${d.org || '未確認'}／分野：${d.groups.join('、') || '未掲載'}`),
+        el('p', '', `提供元：${d.org || '未掲載（メタデータに記載なし）'}／分野：${d.groups.join('、') || '未掲載'}`),
         el('p', 'meta', `メタデータ更新日：${d.modified || '未掲載'}／更新頻度：${d.frequency || '未掲載'}／対象期間：${d.temporal || '未掲載'}${d.spatial ? `／対象地域：${d.spatial}` : ''}`),
         el('p', 'meta', `形式：${d.formats.join('、') || '未掲載'}／リソース数：${d.resources}／利用条件（リソース表示）：${licenseLabel(d.licenses)}`),
         el('p', 'meta', `出典：data.go.jp（e-Govデータポータル）／取得日：${OFFICIAL.fetchedAt}${d.tags.length ? `／タグ：${d.tags.join('、')}` : ''}`),
@@ -292,7 +310,8 @@ function renderProjects(): void {
 function renderRegions(): void {
   const page = el('section', '');
   page.append(el('h1', '', '共通地域コード'), notice(),
-    el('p', '', '都道府県コードは公式の全国地方公共団体コードを基準にします。市区町村コードと合併履歴は公式情報確認後に段階登録します。地域コードが一致しないデータを名称だけで結合しません。'));
+    el('p', '', '都道府県コード（2桁）は、総務省が公表する全国地方公共団体コードの都道府県コードを基準にしています。市区町村コードは都道府県コードに3桁を続けた5桁で、都道府県自身には「000」が続きます（例：北海道は01000）。公式一覧表は令和6年1月1日更新分が総務省公式ページでPDF・Excel形式で公表されています。地域コードが一致しないデータを名称だけで結合しません。'),
+    el('p', 'meta', `出典：総務省「全国地方公共団体コード」（https://www.soumu.go.jp/denshijiti/code.html）／確認日：${CHECKED_DATE}／確認状態：公式情報で確認。市区町村の一覧そのものは公式一覧表を参照してください。`));
   const search = el('input', 'input');
   search.placeholder = '都道府県名・コードで検索';
   search.setAttribute('aria-label', '都道府県名・コードで検索');
@@ -302,7 +321,9 @@ function renderRegions(): void {
     const q = search.value.trim();
     for (const [code, name] of PREFECTURES.filter(([c, n]) => !q || n.includes(q) || c === q)) {
       const card = el('article', 'card');
-      card.append(el('h3', '', `${code} ${name}`), el('p', 'meta', '市区町村コード：未登録（公式情報で確認）'));
+      card.append(el('h3', '', `${code} ${name}`),
+        el('p', '', `都道府県コード：${code}／全国地方公共団体コード（都道府県）：${code}000`),
+        el('p', 'meta', `市区町村コードは「${code}」に3桁を続けた5桁です。出典：総務省「全国地方公共団体コード」／確認日：${CHECKED_DATE}／確認状態：公式情報で確認`));
       list.append(card);
     }
     if (!list.children.length) list.append(el('p', '', '該当する都道府県がありません。'));
@@ -333,7 +354,7 @@ function renderRegister(): void {
         localStorage.setItem(key, JSON.stringify(items));
         draw();
       });
-      row.append(el('span', '', `${item.name}／提供元：${item.provider || '未確認'}／形式：${item.format}／ライセンス：${item.license || '未確認'}`), del);
+      row.append(el('span', '', `${item.name}／提供元：${item.provider || '未入力（利用者登録）'}／形式：${item.format}／ライセンス：${item.license || '未入力（利用者登録）'}`), del);
       card.append(row);
     }
   };
@@ -364,9 +385,22 @@ function renderApi(): void {
   page.append(el('h1', '', '共通API'), notice(),
     el('p', '', '共通APIは設計段階です。公開APIと管理APIを分離し、認証・利用量制限・出典とライセンス情報の返却を実装してから公開します。未実装のAPIを利用可能として表示しません。'));
   const grid = el('div', 'card-grid');
-  for (const item of ['データセット検索API', '地域情報API', '統計データAPI', 'カテゴリーAPI', '出典情報API', '更新履歴API', '品質情報API', '関連データAPI', 'プロジェクト連携API', 'データ変換API']) {
+  const apiItems: Array<[string, string]> = [
+    ['データセット検索API', 'データカタログのメタデータをキーワード・分野・形式で検索して返すAPI'],
+    ['地域情報API', '都道府県・市区町村コードと地域名の対応を返すAPI'],
+    ['統計データAPI', '連携プロジェクトの統計データを出典・対象期間付きで返すAPI'],
+    ['カテゴリーAPI', 'データの分野分類の一覧を返すAPI'],
+    ['出典情報API', 'データごとの出典・取得日・利用条件を返すAPI'],
+    ['更新履歴API', 'データセットの更新履歴を返すAPI'],
+    ['品質情報API', '欠損や更新頻度などデータ品質に関する情報を返すAPI'],
+    ['関連データAPI', '関連するデータセット同士のつながりを返すAPI'],
+    ['プロジェクト連携API', '連携プロジェクトの一覧と公開URL確認結果を返すAPI'],
+    ['データ変換API', '地域コードや形式の変換を補助するAPI'],
+  ];
+  for (const [item, purpose] of apiItems) {
     const card = el('article', 'card');
-    card.append(el('h3', '', item), el('p', '', '状態：設計中（未公開）'));
+    card.append(el('h3', '', item), el('p', '', purpose),
+      el('p', 'meta', '状態：設計中（未公開）。認証・利用量制限・出典とライセンス情報の返却を実装してから公開します。未実装のAPIを利用可能として表示しません。'));
     grid.append(card);
   }
   page.append(grid);
@@ -404,7 +438,7 @@ function renderAi(): void {
 function renderSources(): void {
   const page = el('section', '');
   page.append(el('h1', '', 'データソース・更新状況'), notice(),
-    el('p', '', `data.go.jp（e-Govデータポータル）のカタログAPIから、${OFFICIAL.fetchedAt}に公式データセット${OFFICIAL.datasets.length}件のメタデータを取得し、データカタログに掲載しています（取得時点のカタログ総数${OFFICIAL.catalogTotal.toLocaleString('ja-JP')}件）。利用条件は公共データ利用規約（PDL1.0）と各リソースのライセンス表示に従い、出典を明記しています。e-Statなど他の公的機関は公式ページへのリンクのみで、自動取得は未実装です。データ取得前にAPI利用条件・ライセンス・商用利用条件・再配布条件を確認します。`),
+    el('p', '', `data.go.jp（e-Govデータポータル）のカタログAPIから、${OFFICIAL.fetchedAt}に公式データセット${OFFICIAL.datasets.length}件のメタデータを取得し、データカタログに掲載しています（取得時点のカタログ総数${OFFICIAL.catalogTotal.toLocaleString('ja-JP')}件）。利用条件は公共データ利用規約（PDL1.0）と各リソースのライセンス表示に従い、出典を明記しています。e-StatはAPI利用に利用登録とアプリケーションIDが必要なため（公式規約で確認）、IDを公開サイトに置かず公式ページへのリンクで案内します。各情報源の確認内容は下のカードに記載しています。`),
     sourceCards());
   root.replaceChildren(page);
 }
