@@ -8,6 +8,14 @@ import catalogPart6 from './catalog-data-6.json';
 import catalogPart7 from './catalog-data-7.json';
 import catalogPart8 from './catalog-data-8.json';
 import catalogPart9 from './catalog-data-9.json';
+import catalogPart10 from './catalog-data-10.json';
+import catalogPart11 from './catalog-data-11.json';
+import catalogPart12 from './catalog-data-12.json';
+import catalogPart13 from './catalog-data-13.json';
+import catalogPart14 from './catalog-data-14.json';
+import catalogPart15 from './catalog-data-15.json';
+import catalogPart16 from './catalog-data-16.json';
+import catalogPart17 from './catalog-data-17.json';
 
 interface OfficialDataset {
   title: string; name: string; org: string; groups: string[]; tags: string[];
@@ -17,9 +25,9 @@ interface OfficialDataset {
 const OFFICIAL = {
   source: 'data.go.jp（e-Govデータポータル）データカタログAPI',
   sourceUrl: 'https://www.data.go.jp/',
-  fetchedAt: '2026-12-20',
+  fetchedAt: '2026-12-21',
   catalogTotal: 18965,
-  method: '分野（グループ）17分類ごとに、メタデータ更新日の新しい順の先頭15件・61件目からの15件・121件目からの30件・301件目からの20件を取得し、重複を除いたもの（2026-12-20に710件追加取得）',
+  method: '分野（グループ）17分類ごとに、メタデータ更新日の新しい順の先頭100件・121件目からの30件・301件目からの20件を取得し、重複を除いたもの（2026-12-21に再取得）',
   datasets: [
     ...(catalogPart1 as unknown as { datasets: OfficialDataset[] }).datasets,
     ...(catalogPart2 as unknown as { datasets: OfficialDataset[] }).datasets,
@@ -30,9 +38,17 @@ const OFFICIAL = {
     ...(catalogPart7 as unknown as { datasets: OfficialDataset[] }).datasets,
     ...(catalogPart8 as unknown as { datasets: OfficialDataset[] }).datasets,
     ...(catalogPart9 as unknown as { datasets: OfficialDataset[] }).datasets,
+    ...(catalogPart10 as unknown as { datasets: OfficialDataset[] }).datasets,
+    ...(catalogPart11 as unknown as { datasets: OfficialDataset[] }).datasets,
+    ...(catalogPart12 as unknown as { datasets: OfficialDataset[] }).datasets,
+    ...(catalogPart13 as unknown as { datasets: OfficialDataset[] }).datasets,
+    ...(catalogPart14 as unknown as { datasets: OfficialDataset[] }).datasets,
+    ...(catalogPart15 as unknown as { datasets: OfficialDataset[] }).datasets,
+    ...(catalogPart16 as unknown as { datasets: OfficialDataset[] }).datasets,
+    ...(catalogPart17 as unknown as { datasets: OfficialDataset[] }).datasets,
   ],
 };
-const CHECKED_DATE = '2026-12-20';
+const CHECKED_DATE = '2026-12-21';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('#app が見つかりません');
@@ -278,6 +294,12 @@ function renderCatalog(): void {
   for (const f of [...new Set(OFFICIAL.datasets.flatMap((d) => d.formats))].sort()) {
     const opt = el('option', '', f); opt.value = f; formatSelect.append(opt);
   }
+  const orgSelect = el('select', 'input');
+  orgSelect.setAttribute('aria-label', '提供元で絞り込み');
+  const allOrg = el('option', '', 'すべての提供元'); allOrg.value = ''; orgSelect.append(allOrg);
+  for (const o of [...new Set(OFFICIAL.datasets.map((d) => d.org).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ja'))) {
+    const opt = el('option', '', o); opt.value = o; orgSelect.append(opt);
+  }
   const licenseSelect = el('select', 'input');
   licenseSelect.setAttribute('aria-label', 'ライセンス表示で絞り込み');
   for (const [value, label] of [['', 'ライセンス表示：すべて'], ['has', 'ライセンス表示あり'], ['none', 'ライセンス表示なし（未確認）']] as Array<[string, string]>) {
@@ -290,7 +312,7 @@ function renderCatalog(): void {
   }
   const csvButton = el('button', 'button secondary', '絞り込み結果をCSVで保存（メタデータのみ）');
   csvButton.type = 'button';
-  filters.append(search, groupSelect, formatSelect, licenseSelect, sortSelect);
+  filters.append(search, groupSelect, orgSelect, formatSelect, licenseSelect, sortSelect);
   const count = el('p', 'meta', '');
   const list = el('div', 'card-grid');
   const more = el('button', 'button secondary', 'さらに表示');
@@ -302,6 +324,7 @@ function renderCatalog(): void {
     const filtered = OFFICIAL.datasets.filter((d) =>
       (!q || d.title.toLowerCase().includes(q) || d.org.toLowerCase().includes(q) || d.tags.some((t) => t.toLowerCase().includes(q)))
       && (!groupSelect.value || d.groups.includes(groupSelect.value))
+      && (!orgSelect.value || d.org === orgSelect.value)
       && (!formatSelect.value || d.formats.includes(formatSelect.value))
       && (!licenseSelect.value || (licenseSelect.value === 'has' ? d.licenses.length > 0 : d.licenses.length === 0)));
     if (sortSelect.value === 'modified-desc') filtered.sort((a, b) => b.modified.localeCompare(a.modified));
@@ -329,6 +352,7 @@ function renderCatalog(): void {
   const reset = () => { shown = 60; draw(); };
   search.addEventListener('input', reset);
   groupSelect.addEventListener('change', reset);
+  orgSelect.addEventListener('change', reset);
   formatSelect.addEventListener('change', reset);
   licenseSelect.addEventListener('change', reset);
   sortSelect.addEventListener('change', reset);
@@ -378,14 +402,18 @@ function renderProjects(): void {
     const opt = el('option', '', label); opt.value = value; statusSelect.append(opt);
   }
   filters.append(search, fieldSelect, statusSelect);
+  const csvButton = el('button', 'button secondary', '連携プロジェクト一覧をCSVで保存');
+  csvButton.type = 'button';
   const count = el('p', 'meta', '');
   const grid = el('div', 'card-grid');
+  let currentFiltered: ProjectInfo[] = [];
   const draw = () => {
     const q = search.value.trim().toLowerCase();
     const filtered = PROJECTS.filter((p) =>
       (!q || p.name.toLowerCase().includes(q) || p.field.includes(q) || p.data.includes(q))
       && (!fieldSelect.value || p.field === fieldSelect.value)
       && (!statusSelect.value || (statusSelect.value === '200' ? p.status === 200 : p.status !== 200)));
+    currentFiltered = filtered;
     count.textContent = `該当 ${filtered.length}件（全${PROJECTS.length}件中）`;
     grid.replaceChildren();
     for (const project of filtered) {
@@ -404,8 +432,21 @@ function renderProjects(): void {
   search.addEventListener('input', draw);
   fieldSelect.addEventListener('change', draw);
   statusSelect.addEventListener('change', draw);
+  csvButton.addEventListener('click', () => {
+    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const lines = [['プロジェクト名', '分野', '連携データ', '公開URL', '確認日', '確認結果'].map(esc).join(',')];
+    for (const p of currentFiltered) {
+      lines.push([p.name, p.field, p.data, p.url, p.checked, p.status === 200 ? '到達確認（HTTP 200）' : `到達未確認（HTTP ${p.status}）`].map(esc).join(','));
+    }
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'japan-data-commons-projects.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
   draw();
-  page.append(filters, count, grid);
+  page.append(filters, count, csvButton, grid);
   root.replaceChildren(page);
 }
 
