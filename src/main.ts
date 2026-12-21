@@ -203,6 +203,60 @@ function licenseLabel(licenses: string[]): string {
   return [...new Set(licenses.map((l) => map[l] ?? l))].join('／');
 }
 
+
+function qualitySummary(): HTMLElement {
+  const ds = OFFICIAL.datasets;
+  const wrap = el('section', '');
+  const hasLicense = ds.filter((d) => d.licenses.length).length;
+  const hasFrequency = ds.filter((d) => d.frequency).length;
+  const hasSpatial = ds.filter((d) => d.spatial).length;
+  const hasTemporal = ds.filter((d) => d.temporal).length;
+  const orgs = new Set(ds.map((d) => d.org).filter(Boolean)).size;
+  const pct = (n: number) => `${((n / ds.length) * 100).toFixed(1)}%`;
+  wrap.append(el('h2', '', 'メタデータ品質チェック（掲載分）'),
+    el('p', '', `掲載${ds.length}件のメタデータ記載状況を集計しました。提供元は${orgs}機関です。これは記載の有無の集計であり、データ内容の正確性を保証するものではありません。ライセンス表示がないものは利用前に提供元で確認してください。`));
+  const grid = el('div', 'card-grid');
+  const stats: Array<[string, string]> = [
+    [`${hasLicense}件（${pct(hasLicense)}）`, 'ライセンス表示あり'],
+    [`${ds.length - hasLicense}件（${pct(ds.length - hasLicense)}）`, 'ライセンス表示なし（未確認）'],
+    [`${hasFrequency}件（${pct(hasFrequency)}）`, '更新頻度の記載あり'],
+    [`${hasSpatial}件（${pct(hasSpatial)}）`, '対象地域の記載あり'],
+    [`${hasTemporal}件（${pct(hasTemporal)}）`, '対象期間の記載あり'],
+  ];
+  for (const [value, label] of stats) {
+    const card = el('article', 'card stat-card');
+    card.append(el('p', 'stat-value', value), el('p', 'stat-label', label));
+    grid.append(card);
+  }
+  wrap.append(grid);
+  const barChart = (title: string, counts: Array<[string, number]>) => {
+    const box = el('div', 'card');
+    box.append(el('h3', '', title));
+    const max = Math.max(...counts.map(([, n]) => n), 1);
+    for (const [label, n] of counts) {
+      const row = el('div', 'bar-row');
+      const bar = el('div', 'bar');
+      bar.style.width = `${Math.max(2, (n / max) * 100)}%`;
+      row.append(el('span', 'bar-label', label), bar, el('span', 'bar-value', `${n}件`));
+      box.append(row);
+    }
+    return box;
+  };
+  const countBy = (values: string[]) => {
+    const map = new Map<string, number>();
+    for (const v of values) map.set(v, (map.get(v) ?? 0) + 1);
+    return [...map.entries()].sort((a, b) => b[1] - a[1]) as Array<[string, number]>;
+  };
+  const charts = el('div', 'card-grid');
+  charts.append(
+    barChart('分野別データセット数（重複分野は各分野に計上）', countBy(ds.flatMap((d) => d.groups))),
+    barChart('形式別データセット数（上位10形式・重複形式は各形式に計上）', countBy(ds.flatMap((d) => d.formats)).slice(0, 10)),
+  );
+  wrap.append(charts,
+    el('p', 'meta', `出典：data.go.jp（e-Govデータポータル）カタログAPI／取得日：${OFFICIAL.fetchedAt}／集計は掲載メタデータに基づくもので、正確性の保証ではありません。`));
+  return wrap;
+}
+
 function renderCatalog(): void {
   const page = el('section', '');
   page.append(el('h1', '', '全国統合データカタログ'), notice(),
@@ -224,18 +278,36 @@ function renderCatalog(): void {
   for (const f of [...new Set(OFFICIAL.datasets.flatMap((d) => d.formats))].sort()) {
     const opt = el('option', '', f); opt.value = f; formatSelect.append(opt);
   }
-  filters.append(search, groupSelect, formatSelect);
+  const licenseSelect = el('select', 'input');
+  licenseSelect.setAttribute('aria-label', 'ライセンス表示で絞り込み');
+  for (const [value, label] of [['', 'ライセンス表示：すべて'], ['has', 'ライセンス表示あり'], ['none', 'ライセンス表示なし（未確認）']] as Array<[string, string]>) {
+    const opt = el('option', '', label); opt.value = value; licenseSelect.append(opt);
+  }
+  const sortSelect = el('select', 'input');
+  sortSelect.setAttribute('aria-label', '並び順');
+  for (const [value, label] of [['listed', '並び順：掲載順'], ['modified-desc', 'メタデータ更新日：新しい順'], ['modified-asc', 'メタデータ更新日：古い順'], ['title', 'タイトル順']] as Array<[string, string]>) {
+    const opt = el('option', '', label); opt.value = value; sortSelect.append(opt);
+  }
+  const csvButton = el('button', 'button secondary', '絞り込み結果をCSVで保存（メタデータのみ）');
+  csvButton.type = 'button';
+  filters.append(search, groupSelect, formatSelect, licenseSelect, sortSelect);
   const count = el('p', 'meta', '');
   const list = el('div', 'card-grid');
   const more = el('button', 'button secondary', 'さらに表示');
   more.type = 'button';
   let shown = 60;
+  let currentFiltered: OfficialDataset[] = [];
   const draw = () => {
     const q = search.value.trim().toLowerCase();
     const filtered = OFFICIAL.datasets.filter((d) =>
       (!q || d.title.toLowerCase().includes(q) || d.org.toLowerCase().includes(q) || d.tags.some((t) => t.toLowerCase().includes(q)))
       && (!groupSelect.value || d.groups.includes(groupSelect.value))
-      && (!formatSelect.value || d.formats.includes(formatSelect.value)));
+      && (!formatSelect.value || d.formats.includes(formatSelect.value))
+      && (!licenseSelect.value || (licenseSelect.value === 'has' ? d.licenses.length > 0 : d.licenses.length === 0)));
+    if (sortSelect.value === 'modified-desc') filtered.sort((a, b) => b.modified.localeCompare(a.modified));
+    else if (sortSelect.value === 'modified-asc') filtered.sort((a, b) => a.modified.localeCompare(b.modified));
+    else if (sortSelect.value === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title, 'ja'));
+    currentFiltered = filtered;
     count.textContent = `該当 ${filtered.length}件（掲載 ${OFFICIAL.datasets.length}件中）／ ${Math.min(shown, filtered.length)}件を表示中`;
     list.replaceChildren();
     for (const d of filtered.slice(0, shown)) {
@@ -258,10 +330,26 @@ function renderCatalog(): void {
   search.addEventListener('input', reset);
   groupSelect.addEventListener('change', reset);
   formatSelect.addEventListener('change', reset);
+  licenseSelect.addEventListener('change', reset);
+  sortSelect.addEventListener('change', reset);
+  csvButton.addEventListener('click', () => {
+    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const header = ['タイトル', '提供元', '分野', 'メタデータ更新日', '更新頻度', '対象期間', '対象地域', '形式', 'リソース数', '利用条件（リソース表示）', 'データセットページ', '出典', '取得日'];
+    const lines = [header.map(esc).join(',')];
+    for (const d of currentFiltered) {
+      lines.push([d.title, d.org, d.groups.join('、'), d.modified, d.frequency, d.temporal, d.spatial, d.formats.join('、'), String(d.resources), licenseLabel(d.licenses), `https://data.e-gov.go.jp/data/dataset/${d.name}`, 'data.go.jp（e-Govデータポータル）', OFFICIAL.fetchedAt].map(esc).join(','));
+    }
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'japan-data-commons-catalog.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
   more.addEventListener('click', () => { shown += 60; draw(); });
   draw();
   const local = loadDatasets();
-  page.append(filters, count, list, more,
+  page.append(qualitySummary(), filters, count, csvButton, list, more,
     el('h2', '', '連携プロジェクトのデータ'),
     el('p', '', `連携${PROJECTS.length}プロジェクトのデータは各プロジェクトで管理されています。一覧と公開URL確認結果は「連携プロジェクト」ページで検索できます。`),
     el('h2', '', 'このブラウザ内の登録'),

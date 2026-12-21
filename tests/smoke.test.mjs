@@ -30,3 +30,12 @@ test('公式データカタログが数百件あり出典・取得日を持つ',
     assert.ok(d.title && d.name, 'title/name required');
   }
 });
+test('メタデータ品質チェックと可視化・CSV保存がある', () => {
+  assert.match(main, /メタデータ品質チェック/);
+  assert.match(main, /正確性を保証するものではありません/);
+  assert.match(main, /分野別データセット数/);
+  assert.match(main, /ライセンス表示なし（未確認）/);
+  assert.match(main, /japan-data-commons-catalog\.csv/);
+  const noLicense = catalog.datasets.filter((d) => !d.licenses.length).length;
+  assert.ok(noLicense > 0 && noLicense < catalog.datasets.length);
+});
