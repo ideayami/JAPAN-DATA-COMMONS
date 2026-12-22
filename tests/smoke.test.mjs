@@ -44,3 +44,15 @@ test('メタデータ品質チェックと可視化・CSV保存がある', () =>
   const noLicense = catalog.datasets.filter((d) => !d.licenses.length).length;
   assert.ok(noLicense > 0 && noLicense < catalog.datasets.length);
 });
+
+test('データセット詳細・品質チェックとAI照合・地域コード判定がある', () => {
+  assert.match(main, /PROJECT_CHECKED_DATE = '2026-12-22'/);
+  assert.match(main, /メタデータ品質チェック（このデータセット）/);
+  assert.match(main, /関連データセット（同じ提供元・分野・タグ）/);
+  assert.match(main, /詳細・品質チェック/);
+  assert.match(main, /掲載カタログ照合/);
+  assert.match(main, /有料AI APIは使わず/);
+  assert.match(main, /地域コード判定/);
+  assert.match(main, /japan-data-commons-prefecture-codes\.csv/);
+  assert.match(main, /市区町村名とコードの実在は、総務省公式一覧表で確認/);
+});

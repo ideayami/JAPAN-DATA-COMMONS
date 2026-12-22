@@ -49,6 +49,7 @@ const OFFICIAL = {
   ],
 };
 const CHECKED_DATE = '2026-12-21';
+const PROJECT_CHECKED_DATE = '2026-12-22';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('#app が見つかりません');
@@ -64,41 +65,41 @@ const PREFECTURES: Array<[string, string]> = [
 ];
 
 interface ProjectInfo { name: string; field: string; url: string; data: string; status: number; checked: string }
-// 公開URLの到達確認は CHECKED_DATE に実施（全件HTTP 200）。確認結果はその時点のもので、現在の稼働を保証しません。
+// 公開URLの到達確認は PROJECT_CHECKED_DATE に実施（全件HTTP 200）。確認結果はその時点のもので、現在の稼働を保証しません。
 const PROJECTS: ProjectInfo[] = [
-  { name: 'AI AUTO FACTORY', field: '開発基盤', url: 'https://ai-auto-factory.pages.dev', data: '開発状況・テスト結果・プロジェクト情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN FUTURE LAB', field: '統計・地域課題', url: 'https://japan-future-lab.pages.dev', data: '統計・地域課題・将来シミュレーション情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN TRAVEL MAP', field: '観光', url: 'https://japan-travel-map-eny.pages.dev', data: '観光・イベント・宿泊情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN SAFETY NETWORK', field: '防災・安全', url: 'https://japan-safety-network.pages.dev', data: '防災・避難所・安全情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN AGRI INTELLIGENCE', field: '農業', url: 'https://japan-agri-intelligence.pages.dev', data: '農業・農地・作物・生産情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN BUSINESS HUB', field: '企業・事業者', url: 'https://japan-business-hub.pages.dev', data: '企業・事業者情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN INDUSTRY LINK', field: '製造・産業', url: 'https://japan-industry-link.pages.dev', data: '工場・製造・設備・技術情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN LOGISTICS INTELLIGENCE', field: '物流', url: 'https://japan-logistics-intelligence.pages.dev', data: '物流・倉庫・輸送情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN WORK NETWORK', field: '雇用', url: 'https://japan-work-network.pages.dev', data: '求人・雇用・職種情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN STARTUP ENGINE', field: '起業支援', url: 'https://japan-startup-engine.pages.dev', data: '起業・支援制度・スタートアップ情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN LEARNING OS', field: '教育・学習', url: 'https://japan-learning-os.pages.dev', data: '教育・講座・資格・学習情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN TECH DISCOVERY', field: '技術・研究', url: 'https://japan-tech-discovery.pages.dev', data: '論文・特許・研究・技術情報', status: 200, checked: CHECKED_DATE },
-  { name: 'SKILL PASSPORT JAPAN', field: 'スキル・資格', url: 'https://skill-passport-japan.pages.dev', data: 'スキル・資格・実績情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN ENERGY INTELLIGENCE', field: 'エネルギー', url: 'https://japan-energy-intelligence.pages.dev', data: '電力・エネルギー・再生可能エネルギー情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN ECO INTELLIGENCE', field: '環境', url: 'https://japan-eco-intelligence.pages.dev', data: '環境・気候・自然情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN RESOURCE LOOP', field: '資源循環', url: 'https://japan-resource-loop.pages.dev', data: '資源・廃棄物・リサイクル情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN LIVING MAP', field: '生活情報', url: 'https://japan-living-map.pages.dev', data: '生活施設・行政サービス情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN CARE NETWORK', field: '医療・介護・福祉', url: 'https://japan-care-network.pages.dev', data: '医療・介護・福祉情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN CIVIC CONNECT', field: '市民参加・行政', url: 'https://japan-civic-connect.pages.dev', data: '市民参加・地域課題情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN CULTURE ARCHIVE', field: '文化・歴史', url: 'https://japan-culture-archive.pages.dev', data: '文化財・歴史・文化情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN DATA COMMONS', field: 'データ基盤', url: 'https://japan-data-commons.pages.dev', data: 'データカタログ・連携プロジェクト情報（このサイト）', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN MOBILITY NETWORK', field: '交通・移動', url: 'https://japan-mobility-network.pages.dev', data: '交通・移動情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN INFRASTRUCTURE INTELLIGENCE', field: 'インフラ', url: 'https://japan-infrastructure-intelligence.pages.dev', data: 'インフラ・維持管理情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN HOUSING NETWORK', field: '住宅', url: 'https://japan-housing-network.pages.dev', data: '住宅・住まい情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN FINANCE INTELLIGENCE', field: '金融・経済', url: 'https://japan-finance-intelligence.pages.dev', data: '企業・地域経済・金融・補助金情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN WATER INTELLIGENCE', field: '水資源', url: 'https://japan-water-intelligence.pages.dev', data: '河川・水道・水質・渇水情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN FOOD NETWORK', field: '食・食品', url: 'https://japan-food-network.pages.dev', data: '生産・食品加工・流通・販売情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN TOURISM ECONOMY', field: '観光経済', url: 'https://japan-tourism-economy.pages.dev', data: '観光消費・宿泊需要・観光産業情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN TRADE INTELLIGENCE', field: '貿易', url: 'https://japan-trade-intelligence.pages.dev', data: '貿易・国際取引・海外市場情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN MARINE INTELLIGENCE', field: '水産・海洋', url: 'https://japan-marine-intelligence.pages.dev', data: '漁業・養殖・海洋資源情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN CYBER INTELLIGENCE', field: 'サイバーセキュリティ', url: 'https://japan-cyber-intelligence.pages.dev', data: '脅威・脆弱性・セキュリティ情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN CONSUMER INTELLIGENCE', field: '消費者保護・製品安全', url: 'https://japan-consumer-intelligence.pages.dev', data: 'リコール・製品事故・行政処分・相談窓口情報', status: 200, checked: CHECKED_DATE },
-  { name: 'JAPAN SPACE INTELLIGENCE', field: '宇宙産業', url: 'https://japan-space-intelligence.pages.dev', data: '宇宙関連企業・衛星・ロケット・宇宙開発情報', status: 200, checked: CHECKED_DATE },
+  { name: 'AI AUTO FACTORY', field: '開発基盤', url: 'https://ai-auto-factory.pages.dev', data: '開発状況・テスト結果・プロジェクト情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN FUTURE LAB', field: '統計・地域課題', url: 'https://japan-future-lab.pages.dev', data: '統計・地域課題・将来シミュレーション情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN TRAVEL MAP', field: '観光', url: 'https://japan-travel-map-eny.pages.dev', data: '観光・イベント・宿泊情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN SAFETY NETWORK', field: '防災・安全', url: 'https://japan-safety-network.pages.dev', data: '防災・避難所・安全情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN AGRI INTELLIGENCE', field: '農業', url: 'https://japan-agri-intelligence.pages.dev', data: '農業・農地・作物・生産情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN BUSINESS HUB', field: '企業・事業者', url: 'https://japan-business-hub.pages.dev', data: '企業・事業者情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN INDUSTRY LINK', field: '製造・産業', url: 'https://japan-industry-link.pages.dev', data: '工場・製造・設備・技術情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN LOGISTICS INTELLIGENCE', field: '物流', url: 'https://japan-logistics-intelligence.pages.dev', data: '物流・倉庫・輸送情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN WORK NETWORK', field: '雇用', url: 'https://japan-work-network.pages.dev', data: '求人・雇用・職種情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN STARTUP ENGINE', field: '起業支援', url: 'https://japan-startup-engine.pages.dev', data: '起業・支援制度・スタートアップ情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN LEARNING OS', field: '教育・学習', url: 'https://japan-learning-os.pages.dev', data: '教育・講座・資格・学習情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN TECH DISCOVERY', field: '技術・研究', url: 'https://japan-tech-discovery.pages.dev', data: '論文・特許・研究・技術情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'SKILL PASSPORT JAPAN', field: 'スキル・資格', url: 'https://skill-passport-japan.pages.dev', data: 'スキル・資格・実績情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN ENERGY INTELLIGENCE', field: 'エネルギー', url: 'https://japan-energy-intelligence.pages.dev', data: '電力・エネルギー・再生可能エネルギー情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN ECO INTELLIGENCE', field: '環境', url: 'https://japan-eco-intelligence.pages.dev', data: '環境・気候・自然情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN RESOURCE LOOP', field: '資源循環', url: 'https://japan-resource-loop.pages.dev', data: '資源・廃棄物・リサイクル情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN LIVING MAP', field: '生活情報', url: 'https://japan-living-map.pages.dev', data: '生活施設・行政サービス情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN CARE NETWORK', field: '医療・介護・福祉', url: 'https://japan-care-network.pages.dev', data: '医療・介護・福祉情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN CIVIC CONNECT', field: '市民参加・行政', url: 'https://japan-civic-connect.pages.dev', data: '市民参加・地域課題情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN CULTURE ARCHIVE', field: '文化・歴史', url: 'https://japan-culture-archive.pages.dev', data: '文化財・歴史・文化情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN DATA COMMONS', field: 'データ基盤', url: 'https://japan-data-commons.pages.dev', data: 'データカタログ・連携プロジェクト情報（このサイト）', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN MOBILITY NETWORK', field: '交通・移動', url: 'https://japan-mobility-network.pages.dev', data: '交通・移動情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN INFRASTRUCTURE INTELLIGENCE', field: 'インフラ', url: 'https://japan-infrastructure-intelligence.pages.dev', data: 'インフラ・維持管理情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN HOUSING NETWORK', field: '住宅', url: 'https://japan-housing-network.pages.dev', data: '住宅・住まい情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN FINANCE INTELLIGENCE', field: '金融・経済', url: 'https://japan-finance-intelligence.pages.dev', data: '企業・地域経済・金融・補助金情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN WATER INTELLIGENCE', field: '水資源', url: 'https://japan-water-intelligence.pages.dev', data: '河川・水道・水質・渇水情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN FOOD NETWORK', field: '食・食品', url: 'https://japan-food-network.pages.dev', data: '生産・食品加工・流通・販売情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN TOURISM ECONOMY', field: '観光経済', url: 'https://japan-tourism-economy.pages.dev', data: '観光消費・宿泊需要・観光産業情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN TRADE INTELLIGENCE', field: '貿易', url: 'https://japan-trade-intelligence.pages.dev', data: '貿易・国際取引・海外市場情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN MARINE INTELLIGENCE', field: '水産・海洋', url: 'https://japan-marine-intelligence.pages.dev', data: '漁業・養殖・海洋資源情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN CYBER INTELLIGENCE', field: 'サイバーセキュリティ', url: 'https://japan-cyber-intelligence.pages.dev', data: '脅威・脆弱性・セキュリティ情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN CONSUMER INTELLIGENCE', field: '消費者保護・製品安全', url: 'https://japan-consumer-intelligence.pages.dev', data: 'リコール・製品事故・行政処分・相談窓口情報', status: 200, checked: PROJECT_CHECKED_DATE },
+  { name: 'JAPAN SPACE INTELLIGENCE', field: '宇宙産業', url: 'https://japan-space-intelligence.pages.dev', data: '宇宙関連企業・衛星・ロケット・宇宙開発情報', status: 200, checked: PROJECT_CHECKED_DATE },
 ];
 
 const SOURCES = [
@@ -273,6 +274,80 @@ function qualitySummary(): HTMLElement {
   return wrap;
 }
 
+
+function datasetQuality(d: OfficialDataset): Array<[string, boolean, string]> {
+  return [
+    ['提供元', Boolean(d.org), d.org || '未掲載'],
+    ['分野', d.groups.length > 0, d.groups.join('、') || '未掲載'],
+    ['メタデータ更新日', Boolean(d.modified), d.modified || '未掲載'],
+    ['更新頻度', Boolean(d.frequency), d.frequency || '未掲載'],
+    ['対象期間', Boolean(d.temporal), d.temporal || '未掲載'],
+    ['対象地域', Boolean(d.spatial), d.spatial || '未掲載'],
+    ['形式', d.formats.length > 0, d.formats.join('、') || '未掲載'],
+    ['ライセンス表示', d.licenses.length > 0, licenseLabel(d.licenses)],
+    ['リソース', d.resources > 0, `${d.resources}件`],
+    ['タグ', d.tags.length > 0, d.tags.join('、') || '未掲載'],
+  ];
+}
+function qualityScore(d: OfficialDataset): number {
+  return datasetQuality(d).filter(([, ok]) => ok).length;
+}
+
+function renderDatasetDetail(name: string): void {
+  const page = el('section', '');
+  const back = el('a', 'button secondary', 'データカタログに戻る');
+  back.href = '#/catalog';
+  const d = OFFICIAL.datasets.find((x) => x.name === name);
+  if (!d) {
+    page.append(el('h1', '', 'データセット詳細'), notice(),
+      el('p', '', '指定されたデータセットは掲載分（取得日 ' + OFFICIAL.fetchedAt + '）に見つかりませんでした。カタログ全体には存在する可能性があります。'), back);
+    root.replaceChildren(page);
+    return;
+  }
+  const score = qualityScore(d);
+  const external = el('a', 'button', '公式データセットページを開く');
+  external.href = `https://data.e-gov.go.jp/data/dataset/${encodeURIComponent(d.name)}`;
+  external.target = '_blank'; external.rel = 'noopener noreferrer';
+  page.append(el('h1', '', d.title), notice(),
+    el('p', '', `提供元：${d.org || '未掲載（メタデータに記載なし）'}／分野：${d.groups.join('、') || '未掲載'}／形式：${d.formats.join('、') || '未掲載'}／リソース数：${d.resources}`),
+    el('p', '', `利用条件（リソース表示）：${licenseLabel(d.licenses)}`),
+    d.licenses.length
+      ? el('p', 'meta', '利用時は公式データセットページで最新の利用条件と出典表記を確認してください。')
+      : el('p', 'notice card', '注意：リソースにライセンス表示がありません（未確認）。利用・複製・再配布の前に、提供元で利用条件を必ず確認してください。'),
+    el('h2', '', 'メタデータ品質チェック（このデータセット）'),
+    el('p', '', `メタデータ10項目中${score}項目に記載があります。これは記載の有無の集計であり、データ内容の正確性を保証するものではありません。`));
+  const checks = el('div', 'card-grid');
+  for (const [label, ok, value] of datasetQuality(d)) {
+    const card = el('article', 'card');
+    card.append(el('h3', '', `${ok ? '記載あり' : '未掲載'}：${label}`), el('p', 'meta', value));
+    checks.append(card);
+  }
+  page.append(checks,
+    el('p', 'meta', `出典：data.go.jp（e-Govデータポータル）／取得日：${OFFICIAL.fetchedAt}／メタデータのみ掲載し、データ本文は複製していません。`),
+    external, el('p', '', ''), back);
+  const related = OFFICIAL.datasets
+    .filter((x) => x.name !== d.name)
+    .map((x) => ({ x, pts: (x.org && x.org === d.org ? 2 : 0) + x.groups.filter((g) => d.groups.includes(g)).length + x.tags.filter((t) => d.tags.includes(t)).length * 2 }))
+    .filter((r) => r.pts > 0)
+    .sort((a, b) => b.pts - a.pts || b.x.modified.localeCompare(a.x.modified))
+    .slice(0, 6);
+  if (related.length) {
+    page.append(el('h2', '', '関連データセット（同じ提供元・分野・タグ）'));
+    const grid = el('div', 'card-grid');
+    for (const { x } of related) {
+      const card = el('article', 'card');
+      const link = el('a', 'button secondary', '詳細を見る');
+      link.href = `#/catalog/${encodeURIComponent(x.name)}`;
+      card.append(el('h3', '', x.title),
+        el('p', 'meta', `提供元：${x.org || '未掲載'}／メタデータ更新日：${x.modified || '未掲載'}／利用条件（リソース表示）：${licenseLabel(x.licenses)}`),
+        link);
+      grid.append(card);
+    }
+    page.append(grid);
+  }
+  root.replaceChildren(page);
+}
+
 function renderCatalog(): void {
   const page = el('section', '');
   page.append(el('h1', '', '全国統合データカタログ'), notice(),
@@ -338,12 +413,14 @@ function renderCatalog(): void {
       const link = el('a', 'button secondary', 'データセットページを開く');
       link.href = `https://data.e-gov.go.jp/data/dataset/${encodeURIComponent(d.name)}`;
       link.target = '_blank'; link.rel = 'noopener noreferrer';
+      const detailLink = el('a', 'button secondary', '詳細・品質チェック');
+      detailLink.href = `#/catalog/${encodeURIComponent(d.name)}`;
       card.append(el('h3', '', d.title),
         el('p', '', `提供元：${d.org || '未掲載（メタデータに記載なし）'}／分野：${d.groups.join('、') || '未掲載'}`),
         el('p', 'meta', `メタデータ更新日：${d.modified || '未掲載'}／更新頻度：${d.frequency || '未掲載'}／対象期間：${d.temporal || '未掲載'}${d.spatial ? `／対象地域：${d.spatial}` : ''}`),
         el('p', 'meta', `形式：${d.formats.join('、') || '未掲載'}／リソース数：${d.resources}／利用条件（リソース表示）：${licenseLabel(d.licenses)}`),
-        el('p', 'meta', `出典：data.go.jp（e-Govデータポータル）／取得日：${OFFICIAL.fetchedAt}${d.tags.length ? `／タグ：${d.tags.join('、')}` : ''}`),
-        link);
+        el('p', 'meta', `出典：data.go.jp（e-Govデータポータル）／取得日：${OFFICIAL.fetchedAt}／メタデータ記載：${qualityScore(d)}/10項目${d.tags.length ? `／タグ：${d.tags.join('、')}` : ''}`),
+        detailLink, link);
       list.append(card);
     }
     if (!filtered.length) list.append(el('p', '', '該当するデータセットがありません。'));
@@ -358,10 +435,10 @@ function renderCatalog(): void {
   sortSelect.addEventListener('change', reset);
   csvButton.addEventListener('click', () => {
     const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    const header = ['タイトル', '提供元', '分野', 'メタデータ更新日', '更新頻度', '対象期間', '対象地域', '形式', 'リソース数', '利用条件（リソース表示）', 'データセットページ', '出典', '取得日'];
+    const header = ['タイトル', '提供元', '分野', 'メタデータ更新日', '更新頻度', '対象期間', '対象地域', '形式', 'リソース数', '利用条件（リソース表示）', 'メタデータ記載項目数（10項目中）', 'データセットページ', '出典', '取得日'];
     const lines = [header.map(esc).join(',')];
     for (const d of currentFiltered) {
-      lines.push([d.title, d.org, d.groups.join('、'), d.modified, d.frequency, d.temporal, d.spatial, d.formats.join('、'), String(d.resources), licenseLabel(d.licenses), `https://data.e-gov.go.jp/data/dataset/${d.name}`, 'data.go.jp（e-Govデータポータル）', OFFICIAL.fetchedAt].map(esc).join(','));
+      lines.push([d.title, d.org, d.groups.join('、'), d.modified, d.frequency, d.temporal, d.spatial, d.formats.join('、'), String(d.resources), licenseLabel(d.licenses), String(qualityScore(d)), `https://data.e-gov.go.jp/data/dataset/${d.name}`, 'data.go.jp（e-Govデータポータル）', OFFICIAL.fetchedAt].map(esc).join(','));
     }
     const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -385,7 +462,7 @@ function renderProjects(): void {
   const page = el('section', '');
   const okCount = PROJECTS.filter((p) => p.status === 200).length;
   page.append(el('h1', '', '連携プロジェクト一覧'), notice(),
-    el('p', '', `連携プロジェクトは${PROJECTS.length}件です。各プロジェクトは独立して動作し、データの管理責任を維持します。公開URLの到達確認は${CHECKED_DATE}に実施し、${okCount}件がHTTP 200（到達確認）でした。確認結果はその時点のもので、現在の稼働を保証するものではありません。`));
+    el('p', '', `連携プロジェクトは${PROJECTS.length}件です。各プロジェクトは独立して動作し、データの管理責任を維持します。公開URLの到達確認は${PROJECT_CHECKED_DATE}に実施し、${okCount}件がHTTP 200（到達確認）でした。確認結果はその時点のもので、現在の稼働を保証するものではありません。`));
   const filters = el('div', 'filters');
   const search = el('input', 'input');
   search.placeholder = 'プロジェクト名・分野・データ内容で検索';
@@ -473,7 +550,50 @@ function renderRegions(): void {
   };
   search.addEventListener('input', draw);
   draw();
-  page.append(search, list);
+  const checker = el('div', 'card');
+  const codeInput = el('input', 'input');
+  codeInput.placeholder = '地域コードを入力（例：13、13101、01000）';
+  codeInput.setAttribute('aria-label', '地域コード判定');
+  codeInput.inputMode = 'numeric';
+  const codeResult = el('p', '', '2桁の都道府県コード、または5桁の全国地方公共団体コード（市区町村コード）を入力すると、形式と所属都道府県を判定します。');
+  const checkButton = el('button', 'button secondary', 'コードを判定');
+  checkButton.type = 'button';
+  checkButton.addEventListener('click', () => {
+    const code = codeInput.value.trim();
+    if (!/^\d+$/.test(code) || (code.length !== 2 && code.length !== 5)) {
+      codeResult.textContent = '判定できません：数字2桁（都道府県コード）または5桁（市区町村コード）を入力してください。';
+      return;
+    }
+    const pref = PREFECTURES.find(([c]) => c === code.slice(0, 2));
+    if (!pref) {
+      codeResult.textContent = `判定できません：先頭2桁「${code.slice(0, 2)}」に対応する都道府県コードはありません（01〜47）。`;
+      return;
+    }
+    if (code.length === 2) {
+      codeResult.textContent = `${code} は${pref[1]}の都道府県コードです。全国地方公共団体コード（都道府県）は ${code}000 です。出典：総務省「全国地方公共団体コード」／確認日：${CHECKED_DATE}`;
+    } else if (code.slice(2) === '000') {
+      codeResult.textContent = `${code} は${pref[1]}自身を表す全国地方公共団体コードです。出典：総務省「全国地方公共団体コード」／確認日：${CHECKED_DATE}`;
+    } else {
+      codeResult.textContent = `${code} は${pref[1]}内の市区町村コードの形式です（都道府県コード ${pref[0]} ＋ 市区町村部分 ${code.slice(2)}）。該当する市区町村名とコードの実在は、総務省公式一覧表で確認してください。名称だけで結合しません。`;
+    }
+  });
+  const regionCsv = el('button', 'button secondary', '都道府県コード一覧をCSVで保存');
+  regionCsv.type = 'button';
+  regionCsv.addEventListener('click', () => {
+    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const lines = [['都道府県コード', '都道府県名', '全国地方公共団体コード（都道府県）', '出典', '確認日'].map(esc).join(',')];
+    for (const [code, name] of PREFECTURES) {
+      lines.push([code, name, `${code}000`, '総務省「全国地方公共団体コード」', CHECKED_DATE].map(esc).join(','));
+    }
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'japan-data-commons-prefecture-codes.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+  checker.append(el('h2', '', '地域コード判定'), codeInput, checkButton, codeResult, regionCsv);
+  page.append(checker, search, list);
   root.replaceChildren(page);
 }
 
@@ -561,15 +681,59 @@ function renderAi(): void {
   input.setAttribute('aria-label', '探したいデータ');
   const button = el('button', 'button', '案内文を作成'); button.type = 'submit';
   const result = el('div', 'card');
-  result.append(el('p', '', '内容を入力すると、確認項目の整理と、ブラウザ版AIへ貼り付けるための指示文を作成します。'));
+  result.append(el('p', '', '内容を入力すると、確認項目の整理、掲載カタログとのキーワード照合による候補表示、ブラウザ版AIへ貼り付けるための指示文を作成します。'));
   form.append(input, button);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const q = input.value.trim();
+    const topicTerms: Record<string, string[]> = {
+      '人口': ['人口', '世帯'], '学校': ['学校', '児童', '生徒', '教育'], '教育': ['教育', '学校'],
+      '医療': ['医療', '病院', '診療'], '病院': ['病院', '医療'], '介護': ['介護', '福祉'],
+      '交通': ['交通', '道路', '鉄道', 'バス'], '道路': ['道路', '交通'], '環境': ['環境', '大気', '水質'],
+      '農業': ['農業', '農地', '作物'], '観光': ['観光', '宿泊'], '防災': ['防災', '避難', '災害'],
+      '雇用': ['雇用', '求人', '労働'], '住宅': ['住宅', '空き家'], 'エネルギー': ['エネルギー', '電力'],
+      '企業': ['企業', '事業所'], '子育て': ['子育て', '保育', '児童'], '保育': ['保育', '子育て'],
+      '河川': ['河川', '水位'], '気象': ['気象', '気温', '降水'], '統計': ['統計'],
+      '高齢': ['高齢', '介護'], '出生': ['出生', '人口'], '死亡': ['死亡', '人口'],
+    };
+    const terms = new Set<string>();
+    for (const t of q.split(/[\s、。，．・／/]+/).filter((t) => t.length >= 2)) terms.add(t);
+    for (const [key, values] of Object.entries(topicTerms)) if (q.includes(key)) values.forEach((v) => terms.add(v));
+    for (const [, name] of PREFECTURES) if (q.includes(name) || q.includes(name.replace(/[都道府県]$/, ''))) terms.add(name.replace(/[都道府県]$/, ''));
+    const scored = OFFICIAL.datasets.map((d) => {
+      let pts = 0; const matched: string[] = [];
+      for (const t of terms) {
+        let hit = 0;
+        if (d.title.includes(t)) hit += 3;
+        if (d.tags.some((x) => x.includes(t))) hit += 2;
+        if (d.org.includes(t) || d.groups.some((g) => g.includes(t)) || d.spatial.includes(t)) hit += 2;
+        if (hit) { pts += hit; matched.push(t); }
+      }
+      return { d, pts, matched };
+    }).filter((r) => r.pts > 0).sort((a, b) => b.pts - a.pts || b.d.modified.localeCompare(a.d.modified)).slice(0, 8);
     result.replaceChildren(
-      el('h3', '', '確認項目の整理（AI参考・未確認）'),
+      el('h3', '', '確認項目の整理と掲載カタログ照合（参考・未確認）'),
       el('p', '', `入力内容：${q}`),
       el('p', '', '確認すること：対象地域と地域コード、対象期間、データ形式、出典、ライセンスと再配布可否、更新日時、欠損値の扱い。'),
+      el('p', 'meta', `有料AI APIは使わず、このブラウザ内で掲載カタログ${OFFICIAL.datasets.length}件（data.go.jp取得日 ${OFFICIAL.fetchedAt}）をキーワード照合した候補です。候補の存在・内容・利用条件は公式データセットページで確認してください。相関関係を因果関係と誤認させません。`),
+    );
+    if (scored.length) {
+      const grid = el('div', 'card-grid');
+      for (const { d, matched } of scored) {
+        const card = el('article', 'card');
+        const link = el('a', 'button secondary', '詳細・品質チェック');
+        link.href = `#/catalog/${encodeURIComponent(d.name)}`;
+        card.append(el('h3', '', d.title),
+          el('p', 'meta', `一致した語：${matched.join('、')}／提供元：${d.org || '未掲載'}／メタデータ更新日：${d.modified || '未掲載'}`),
+          el('p', 'meta', `利用条件（リソース表示）：${licenseLabel(d.licenses)}／出典：data.go.jp（e-Govデータポータル）`),
+          link);
+        grid.append(card);
+      }
+      result.append(el('h3', '', `候補データセット（上位${scored.length}件）`), grid);
+    } else {
+      result.append(el('p', '', '掲載カタログ内にキーワードが一致する候補が見つかりませんでした。カタログ全体には存在する可能性があります。データカタログの検索や公式ページで確認してください。'));
+    }
+    result.append(
       el('p', 'meta', '以下の指示文をブラウザ版AIに貼り付けると、データセット候補の整理補助に使えます。存在しないデータセットを作らないでください。'),
       el('p', '', `次の目的に合う公開データセットの候補と確認項目を整理してください。存在しないデータや出典を作らず、利用条件の確認が必要な点を明示してください。目的：${q}`),
     );
@@ -597,7 +761,8 @@ function renderAbout(): void {
 
 function route(): void {
   const hash = location.hash;
-  if (hash.startsWith('#/catalog')) renderCatalog();
+  if (hash.startsWith('#/catalog/')) renderDatasetDetail(decodeURIComponent(hash.slice('#/catalog/'.length)));
+  else if (hash.startsWith('#/catalog')) renderCatalog();
   else if (hash.startsWith('#/projects')) renderProjects();
   else if (hash.startsWith('#/regions')) renderRegions();
   else if (hash.startsWith('#/register')) renderRegister();

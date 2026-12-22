@@ -34,3 +34,4 @@ body { margin:0; font-family: system-ui, -apple-system, "Hiragino Kaku Gothic Pr
 .bar-label { flex:0 0 42%; overflow-wrap:anywhere; }
 .bar { height:14px; min-width:2%; background:var(--primary); border-radius:4px; }
 .bar-value { color:var(--muted); white-space:nowrap; }
+.button { display:inline-block; text-decoration:none; margin:4px 8px 4px 0; }
